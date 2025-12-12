@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "5t4bni+eEl8=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\chaidir.ali\\RiderProjects\\StellaSoraModManager\\StellaSoraModManager\\StellaSoraModManager.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\chaidir.ali\\.nuget\\packages\\microsoft.net.illink.tasks\\10.0.0\\microsoft.net.illink.tasks.10.0.0.nupkg.sha512",
+    "C:\\Users\\chaidir.ali\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\10.0.0\\microsoft.netcore.app.runtime.win-x64.10.0.0.nupkg.sha512",
+    "C:\\Users\\chaidir.ali\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\10.0.0\\microsoft.windowsdesktop.app.runtime.win-x64.10.0.0.nupkg.sha512",
+    "C:\\Users\\chaidir.ali\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\10.0.0\\microsoft.aspnetcore.app.runtime.win-x64.10.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

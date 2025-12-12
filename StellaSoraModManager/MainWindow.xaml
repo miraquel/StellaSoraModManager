@@ -1,0 +1,583 @@
+﻿<Window x:Class="StellaSoraModManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:StellaSoraModManager.ViewModels"
+        mc:Ignorable="d"
+        Title="Stella Sora Mod Manager" 
+        Height="700" Width="1000"
+        MinHeight="550" MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E">
+
+    <Window.DataContext>
+        <viewModels:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <!-- Button Style -->
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="#3C3C3C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#555555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#4A4A4A"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#2A2A2A"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#2A2A2A"/>
+                                <Setter Property="Foreground" Value="#666666"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TextBox Style -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#2D2D2D"/>
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="BorderBrush" Value="#555555"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#1A1A1A"/>
+                    <Setter Property="Foreground" Value="#888888"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Swap Button Style -->
+        <Style x:Key="SwapButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="40,15"/>
+            <Setter Property="Background" Value="#4CAF50"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#66BB6A"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#388E3C"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#2A2A2A"/>
+                                <Setter Property="Foreground" Value="#666666"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <!-- Converters -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title and Status Indicator -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <TextBlock Text="Stella Sora Mod Manager" 
+                       FontSize="24" 
+                       FontWeight="Bold" 
+                       Foreground="White"/>
+            <Ellipse Width="16" Height="16" 
+                     Margin="15,0,0,0" 
+                     VerticalAlignment="Center">
+                <Ellipse.Fill>
+                    <SolidColorBrush Color="{Binding StatusIndicatorColor}"/>
+                </Ellipse.Fill>
+            </Ellipse>
+            <TextBlock Text="{Binding IsSwapActive, Converter={x:Null}, StringFormat={}}" 
+                       VerticalAlignment="Center" 
+                       Margin="8,0,0,0" 
+                       Foreground="#AAAAAA"
+                       FontSize="12">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="OFF"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSwapActive}" Value="True">
+                                <Setter Property="Text" Value="ON"/>
+                                <Setter Property="Foreground" Value="#4CAF50"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- Target Path Section -->
+        <Grid Grid.Row="1" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" 
+                       Text="Target Path:" 
+                       Foreground="#CCCCCC" 
+                       VerticalAlignment="Center"
+                       FontSize="14"/>
+            <TextBox Grid.Column="1" 
+                     Style="{StaticResource ModernTextBox}"
+                     Text="{Binding TargetPath, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding CanModifyPaths}"
+                     VerticalAlignment="Center"
+                     ToolTip="The folder where mod files will be placed"/>
+            <Button Grid.Column="2" 
+                    Style="{StaticResource ModernButton}"
+                    Content="Browse..."
+                    Command="{Binding BrowseTargetCommand}"
+                    Margin="10,0,0,0"/>
+        </Grid>
+
+        <!-- Source Path Section -->
+        <Grid Grid.Row="2" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" 
+                       Text="Source Path:" 
+                       Foreground="#CCCCCC" 
+                       VerticalAlignment="Center"
+                       FontSize="14"/>
+            <TextBox Grid.Column="1" 
+                     Style="{StaticResource ModernTextBox}"
+                     Text="{Binding SourcePath, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding CanModifyPaths}"
+                     VerticalAlignment="Center"
+                     ToolTip="The folder containing your mod files"/>
+            <Button Grid.Column="2" 
+                    Style="{StaticResource ModernButton}"
+                    Content="Browse..."
+                    Command="{Binding BrowseSourceCommand}"
+                    Margin="10,0,0,0"/>
+        </Grid>
+
+        <!-- Swap Button -->
+        <StackPanel Grid.Row="3" 
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,15">
+            <Button Style="{StaticResource SwapButton}"
+                    Content="{Binding SwapButtonText}"
+                    Command="{Binding ToggleSwapCommand}"/>
+            <TextBlock Text="Select both paths to enable" 
+                       Foreground="#888888" 
+                       HorizontalAlignment="Center"
+                       Margin="0,10,0,0"
+                       FontSize="12">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding TargetPath}" Value=""/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding SourcePath}" Value=""/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- Source Files Table -->
+        <Border Grid.Row="4" 
+                Background="#252525" 
+                CornerRadius="4" 
+                Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <!-- Table Header with Folder Management -->
+                <Border Grid.Row="0" 
+                        Background="#2D2D2D" 
+                        Padding="10,8"
+                        CornerRadius="4,4,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock Text="Source Files" 
+                                       Foreground="White" 
+                                       FontWeight="SemiBold"
+                                       FontSize="14"/>
+                            <TextBlock Text="{Binding TotalFileCount, StringFormat=' ({0} files)'}" 
+                                       Foreground="#888888" 
+                                       FontSize="14"
+                                       Margin="5,0,0,0"/>
+                            <TextBlock Foreground="#4CAF50" 
+                                       FontSize="14"
+                                       Margin="10,0,0,0"
+                                       Visibility="{Binding IsSwapActive, Converter={StaticResource BoolToVisibility}}">
+                                <Run Text="| Tracked: "/>
+                                <Run Text="{Binding TrackedFileCount, Mode=OneWay}"/>
+                            </TextBlock>
+                        </StackPanel>
+                        
+                        <!-- Folder Management Controls -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button Style="{StaticResource ModernButton}"
+                                    Content="🔄 Sync"
+                                    Command="{Binding SyncFilesCommand}"
+                                    Padding="10,4"
+                                    FontSize="12"
+                                    ToolTip="Copy new files from source to target (only when swap is active)"/>
+                            <Button Style="{StaticResource ModernButton}"
+                                    Content="↻ Refresh"
+                                    Command="{Binding RefreshFilesCommand}"
+                                    Padding="10,4"
+                                    Margin="8,0,0,0"
+                                    FontSize="12"
+                                    ToolTip="Refresh file list display"/>
+                            <TextBox Style="{StaticResource ModernTextBox}"
+                                     Text="{Binding NewFolderName, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="150"
+                                     Height="28"
+                                     Padding="6,4"
+                                     Margin="8,0,0,0"
+                                     VerticalContentAlignment="Center"
+                                     IsEnabled="{Binding CanModifyPaths}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding CreateFolderCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Style="{StaticResource ModernButton}"
+                                    Content="+ New Folder"
+                                    Command="{Binding CreateFolderCommand}"
+                                    Padding="10,4"
+                                    Margin="8,0,0,0"
+                                    FontSize="12"/>
+                            <Button Style="{StaticResource ModernButton}"
+                                    Content="🗑 Delete"
+                                    Command="{Binding DeleteFolderCommand}"
+                                    Padding="10,4"
+                                    Margin="8,0,0,0"
+                                    FontSize="12"
+                                    ToolTip="Delete selected folder"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                
+                <!-- Duplicate Warning -->
+                <Border Grid.Row="1" 
+                        Background="#5C2020" 
+                        Padding="10,6"
+                        Visibility="{Binding HasDuplicates, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="⚠️ Duplicate filenames detected! Resolve before swapping:" 
+                                   Foreground="#FF8888" 
+                                   FontSize="12"
+                                   FontWeight="SemiBold"/>
+                        <ItemsControl ItemsSource="{Binding DuplicateFiles}" Margin="10,5,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="• " Foreground="#FF8888"/>
+                                        <TextBlock Text="{Binding Key}" 
+                                                   Foreground="#FFAAAA" 
+                                                   FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Value.Count, StringFormat=' ({0} copies)'}" 
+                                                   Foreground="#CC8888"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Drag & Drop Hint -->
+                <Border Grid.Row="2" 
+                        Background="#1A1A1A" 
+                        Padding="8,4">
+                    <TextBlock Text="💡 Tip: Drag files from the table and drop onto folders to move them" 
+                               Foreground="#666666" 
+                               FontSize="11"
+                               FontStyle="Italic"/>
+                </Border>
+                
+                <!-- Content with Folders TreeView and Files DataGrid -->
+                <Grid Grid.Row="3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" MinWidth="150"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <!-- Folders TreeView -->
+                    <Border Grid.Column="0" 
+                            Background="#1E1E1E" 
+                            BorderBrush="#333333" 
+                            BorderThickness="0,0,1,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            
+                            <TextBlock Grid.Row="0" 
+                                       Text="Folders" 
+                                       Foreground="#888888" 
+                                       FontSize="11" 
+                                       FontWeight="SemiBold"
+                                       Padding="10,6"
+                                       Background="#252525"/>
+                            
+                            <TreeView Grid.Row="1"
+                                      x:Name="FoldersTreeView"
+                                      ItemsSource="{Binding SourceFolders}"
+                                      SelectedItemChanged="FoldersTreeView_SelectedItemChanged"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Padding="5"
+                                      AllowDrop="True"
+                                      Drop="FoldersTreeView_Drop"
+                                      DragOver="FoldersTreeView_DragOver">
+                                <TreeView.Resources>
+                                    <Style TargetType="TreeViewItem">
+                                        <Setter Property="Foreground" Value="#E0E0E0"/>
+                                        <Setter Property="Padding" Value="4,2"/>
+                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                        <Setter Property="AllowDrop" Value="True"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="#3C3C3C"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#353535"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TreeView.Resources>
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate>
+                                        <StackPanel Orientation="Horizontal" 
+                                                    Margin="2"
+                                                    AllowDrop="True"
+                                                    Drop="FolderItem_Drop"
+                                                    DragOver="FolderItem_DragOver"
+                                                    Tag="{Binding}">
+                                            <TextBlock Text="📁 " FontSize="12"/>
+                                            <TextBlock Text="{Binding Name}" 
+                                                       Foreground="#E0E0E0"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding FileCount, StringFormat=' ({0})'}" 
+                                                       Foreground="#666666"
+                                                       FontSize="11"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                            </TreeView>
+                        </Grid>
+                    </Border>
+                    
+                    <!-- GridSplitter -->
+                    <GridSplitter Grid.Column="1" 
+                                  Width="4" 
+                                  Background="#333333"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Stretch"/>
+                    
+                    <!-- Files DataGrid -->
+                    <DataGrid Grid.Column="2"
+                              x:Name="FilesDataGrid"
+                              ItemsSource="{Binding SourceFilesView}"
+                              SelectedItem="{Binding SelectedFile}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              RowBackground="#252525"
+                              AlternatingRowBackground="#2A2A2A"
+                              GridLinesVisibility="None"
+                              HeadersVisibility="Column"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              PreviewMouseLeftButtonDown="FilesDataGrid_PreviewMouseLeftButtonDown"
+                              PreviewMouseMove="FilesDataGrid_PreviewMouseMove">
+                        
+                        <!-- Column Header Style -->
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#333333"/>
+                                <Setter Property="Foreground" Value="#CCCCCC"/>
+                                <Setter Property="Padding" Value="10,8"/>
+                                <Setter Property="BorderBrush" Value="#444444"/>
+                                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        
+                        <!-- Cell Style -->
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Foreground" Value="#E0E0E0"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Padding" Value="10,6"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridCell">
+                                            <Border Background="{TemplateBinding Background}" 
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#3C3C3C"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.CellStyle>
+                        
+                        <!-- Row Style -->
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#353535"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#3C3C3C"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        
+                        <!-- Group Style -->
+                        <DataGrid.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="GroupItem">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="GroupItem">
+                                                    <Expander IsExpanded="True" 
+                                                              Background="Transparent"
+                                                              BorderThickness="0">
+                                                        <Expander.Header>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="📁 " FontSize="12"/>
+                                                                <TextBlock Text="{Binding Name}" 
+                                                                           Foreground="#4CAF50" 
+                                                                           FontWeight="SemiBold"
+                                                                           FontSize="13"/>
+                                                                <TextBlock Text="{Binding ItemCount, StringFormat=' ({0})'}" 
+                                                                           Foreground="#888888"
+                                                                           FontSize="12"
+                                                                           Margin="5,0,0,0"/>
+                                                            </StackPanel>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter Margin="20,0,0,0"/>
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </DataGrid.GroupStyle>
+                        
+                        <!-- Columns -->
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="File Name" 
+                                                Binding="{Binding FileName}" 
+                                                Width="*"
+                                                MinWidth="150"/>
+                            <DataGridTextColumn Header="Folder" 
+                                                Binding="{Binding FolderPath}" 
+                                                Width="120"/>
+                            <DataGridTextColumn Header="Ext" 
+                                                Binding="{Binding Extension}" 
+                                                Width="60"/>
+                            <DataGridTextColumn Header="Size" 
+                                                Binding="{Binding FileSizeFormatted}" 
+                                                Width="80"/>
+                            <DataGridTextColumn Header="Modified" 
+                                                Binding="{Binding LastModified, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" 
+                                                Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="5" 
+                Background="#252525" 
+                CornerRadius="4" 
+                Padding="10,8">
+            <TextBlock Text="{Binding StatusMessage}" 
+                       Foreground="#AAAAAA" 
+                       FontSize="12"/>
+        </Border>
+    </Grid>
+</Window>
